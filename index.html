@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Presumptive advance-tax estimator (44AD / 44ADA / 44AE) · Open MSME</title>
+  <meta name="description" content="Enter gross receipts and your tax regime: get presumptive income under section 44AD, 44ADA or 44AE, the tax, the advance-tax installments with due dates, and the 234B / 234C interest a shortfall would cost — free, in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Presumptive advance-tax estimator (44AD / 44ADA / 44AE) · Open MSME">
+  <meta property="og:description" content="Presumptive income, tax, advance-tax installments and shortfall interest under sections 234B and 234C for freelancers, traders and transporters in India.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">advance tax</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tax · India</div>
+        <h1>Presumptive advance-tax estimator</h1>
+        <p class="lede">On the presumptive scheme you still owe advance tax — and a short or late payment costs 1% a month. Enter your receipts and regime to see your presumptive income, the tax, what to pay by each due date, and the interest a shortfall would add.</p>
+        <div class="who">
+          <span class="pill">Freelancers &amp; consultants (44ADA)</span>
+          <span class="pill">Small traders (44AD)</span>
+          <span class="pill">Truck owners (44AE)</span>
+          <span class="pill reg">Income-tax Act §44AD · §44ADA · §44AE · §234B · §234C</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cols calc">
+        <section class="card">
+          <h2>You &amp; your scheme</h2>
+
+          <div class="row2">
+            <div class="field">
+              <label for="fy">Financial year</label>
+              <select id="fy">
+                <option value="2024">2024-25</option>
+                <option value="2025" selected>2025-26</option>
+                <option value="2026">2026-27</option>
+                <option value="2027">2027-28</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Taxpayer</label>
+              <div class="seg" role="group" aria-label="Taxpayer">
+                <button type="button" data-entity="individual" aria-pressed="true">Individual / HUF</button>
+                <button type="button" data-entity="firm" aria-pressed="false">Partnership firm</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row2" id="indiv-only">
+            <div class="field">
+              <label>Tax regime</label>
+              <div class="seg" role="group" aria-label="Tax regime">
+                <button type="button" data-regime="new" aria-pressed="true">New (default)</button>
+                <button type="button" data-regime="old" aria-pressed="false">Old</button>
+              </div>
+            </div>
+            <div class="field" id="age-field">
+              <label for="age">Age during the year <span class="hint">old regime</span></label>
+              <select id="age">
+                <option value="below60">Below 60</option>
+                <option value="60to80">60 to 79</option>
+                <option value="80plus">80 or more</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Presumptive scheme</label>
+            <div class="seg" role="group" aria-label="Presumptive scheme">
+              <button type="button" data-scheme="44AD" aria-pressed="true">44AD business</button>
+              <button type="button" data-scheme="44ADA" aria-pressed="false">44ADA profession</button>
+              <button type="button" data-scheme="44AE" aria-pressed="false">44AE goods carriages</button>
+            </div>
+            <p class="fine" id="scheme-hint"></p>
+          </div>
+
+          <div id="receipts-block">
+            <div class="row2">
+              <div class="field">
+                <label for="digital">Receipts by bank / digital mode <span class="hint">account-payee cheque, draft, UPI, NEFT…</span></label>
+                <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="digital" inputmode="decimal" autocomplete="off"></div>
+              </div>
+              <div class="field">
+                <label for="other">Receipts in cash &amp; other modes</label>
+                <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="other" inputmode="decimal" autocomplete="off"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="vehicles-block" hidden>
+            <h3 class="sub3">Goods carriages owned in the year</h3>
+            <div class="scroll">
+              <table class="breakdown rows" id="vehicles">
+                <thead><tr><th>#</th><th>Class</th><th>Gross weight (t)</th><th>Months owned</th><th><span class="vh">Remove</span></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <button class="btn ghost" id="add-vehicle" type="button">+ Add vehicle</button>
+            <p class="fine">A month you owned the vehicle for even one day counts as a full month. Heavy goods vehicle = gross vehicle weight above 12 tonnes.</p>
+          </div>
+
+          <div class="field">
+            <label for="declared">Higher income you will declare <span class="hint">optional — blank uses the presumptive figure</span></label>
+            <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="declared" inputmode="decimal" autocomplete="off"></div>
+          </div>
+
+          <h2 class="sec">Other income &amp; credits</h2>
+          <div class="row2">
+            <div class="field">
+              <label for="otherIncome">Other income <span class="hint">interest, rent, salary — net</span></label>
+              <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="otherIncome" inputmode="decimal" autocomplete="off"></div>
+            </div>
+            <div class="field" id="ded-field">
+              <label for="deductions">Deductions <span class="hint">old regime, e.g. 80C / 80D</span></label>
+              <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="deductions" inputmode="decimal" autocomplete="off"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tds">TDS / TCS already deducted for the year <span class="hint">from Form 26AS / AIS</span></label>
+            <div class="inp has-pre"><span class="pre">₹</span><input type="text" id="tds" inputmode="decimal" autocomplete="off"></div>
+          </div>
+
+          <h2 class="sec">Advance tax paid</h2>
+          <div class="scroll">
+            <table class="breakdown rows" id="payments">
+              <thead><tr><th>Date paid</th><th>Amount (₹)</th><th><span class="vh">Remove</span></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <button class="btn ghost" id="add-payment" type="button">+ Add payment</button>
+          <div class="field">
+            <label for="settleDate">Date you will pay the balance <span class="hint">self-assessment tax, for §234B</span></label>
+            <div class="inp"><input type="date" id="settleDate"></div>
+          </div>
+        </section>
+
+        <section class="card sticky" aria-live="polite">
+          <h2>Result</h2>
+          <div class="result-primary">
+            <div class="k">Advance tax for the year</div>
+            <div class="v" id="main">—</div>
+            <div class="sub" id="main-sub">—</div>
+          </div>
+
+          <div id="warnings"></div>
+
+          <h3 class="sub3">Installments</h3>
+          <div class="scroll">
+            <table class="breakdown" id="sched">
+              <thead><tr><th>Due date</th><th class="num">Due</th><th class="num">Paid</th><th class="num">To pay</th><th class="num">§234C</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="fine" id="sched-note"></p>
+
+          <table class="breakdown">
+            <tbody>
+              <tr><td>§234C interest (deferment)</td><td class="num" id="r-234c">—</td></tr>
+              <tr><td id="r-234b-label">§234B interest (default)</td><td class="num" id="r-234b">—</td></tr>
+              <tr class="total"><td>Total interest</td><td class="num" id="r-int">—</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="sub3">How the tax is worked out</h3>
+          <table class="breakdown">
+            <tbody id="calc"></tbody>
+          </table>
+
+          <div class="btnrow">
+            <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+            <button class="btn ghost" id="reset" type="button">Reset to example</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" id="rules-card">
+        <details class="assumptions" id="rules">
+          <summary>Rates, slabs &amp; limits used — check current rules</summary>
+          <p class="fine">Starting values are for FY 2025-26 under the Income-tax Act, 1961 as amended by the Finance Act, 2025. Rates and limits change with each Finance Act, and from 1 April 2026 the Income-tax Act, 2025 replaces the 1961 Act with renumbered sections. Change any value below to match the year you are planning for. Thresholds are in rupees, written without commas, as <code>from:rate%</code> pairs.</p>
+          <div class="row2">
+            <div class="field"><label for="p-slabs">Slabs <span class="hint">from:rate</span></label><input type="text" id="p-slabs"></div>
+            <div class="field"><label for="p-surcharge">Surcharge <span class="hint">above:rate, blank = none</span></label><input type="text" id="p-surcharge"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="p-rebateLimit">§87A rebate: income up to (₹)</label><input type="text" id="p-rebateLimit" inputmode="decimal"></div>
+            <div class="field"><label for="p-rebateMax">§87A rebate: maximum (₹)</label><input type="text" id="p-rebateMax" inputmode="decimal"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="p-rebateMarginal"> Marginal relief on the rebate (tax capped at income above the rebate limit)</label>
+          <div class="row2">
+            <div class="field"><label for="p-cessPct">Health &amp; education cess %</label><input type="text" id="p-cessPct" inputmode="decimal"></div>
+            <div class="field"><label for="p-firmRatePct">Firm tax rate %</label><input type="text" id="p-firmRatePct" inputmode="decimal"></div>
+          </div>
+          <h3 class="sub3">§44AD</h3>
+          <div class="row2">
+            <div class="field"><label for="p-ad-digitalPct">On bank / digital receipts %</label><input type="text" id="p-ad-digitalPct" inputmode="decimal"></div>
+            <div class="field"><label for="p-ad-otherPct">On cash &amp; other receipts %</label><input type="text" id="p-ad-otherPct" inputmode="decimal"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="p-ad-limit">Turnover limit (₹)</label><input type="text" id="p-ad-limit" inputmode="decimal"></div>
+            <div class="field"><label for="p-ad-limitLowCash">Limit if cash ≤ share below (₹)</label><input type="text" id="p-ad-limitLowCash" inputmode="decimal"></div>
+          </div>
+          <div class="field"><label for="p-ad-cashCapPct">Cash share for the higher limit %</label><input type="text" id="p-ad-cashCapPct" inputmode="decimal"></div>
+          <h3 class="sub3">§44ADA</h3>
+          <div class="row2">
+            <div class="field"><label for="p-ada-pct">Presumptive income %</label><input type="text" id="p-ada-pct" inputmode="decimal"></div>
+            <div class="field"><label for="p-ada-cashCapPct">Cash share for the higher limit %</label><input type="text" id="p-ada-cashCapPct" inputmode="decimal"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="p-ada-limit">Receipts limit (₹)</label><input type="text" id="p-ada-limit" inputmode="decimal"></div>
+            <div class="field"><label for="p-ada-limitLowCash">Limit if cash ≤ share (₹)</label><input type="text" id="p-ada-limitLowCash" inputmode="decimal"></div>
+          </div>
+          <h3 class="sub3">§44AE</h3>
+          <div class="row2">
+            <div class="field"><label for="p-ae-heavy">Heavy vehicle: ₹ per tonne per month</label><input type="text" id="p-ae-heavy" inputmode="decimal"></div>
+            <div class="field"><label for="p-ae-other">Other vehicle: ₹ per month</label><input type="text" id="p-ae-other" inputmode="decimal"></div>
+          </div>
+          <h3 class="sub3">Advance tax &amp; interest</h3>
+          <div class="row2">
+            <div class="field"><label for="p-floor">No advance tax if net tax below (₹) <span class="hint">§208</span></label><input type="text" id="p-floor" inputmode="decimal"></div>
+            <div class="field"><label for="p-int">Interest % per month <span class="hint">§234B / §234C</span></label><input type="text" id="p-int" inputmode="decimal"></div>
+          </div>
+          <div class="field"><label for="p-234b">§234B applies if paid by 31 March is below % of tax</label><input type="text" id="p-234b" inputmode="decimal"></div>
+          <div class="btnrow"><button class="btn ghost" id="restore" type="button">Restore starting values</button></div>
+        </details>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p><strong>Presumptive income.</strong> Under <strong>§44AD</strong> an eligible business declares at least 8% of turnover as income, or 6% of the part received by account-payee cheque, draft or an electronic mode. Under <strong>§44ADA</strong> a specified professional declares at least 50% of gross receipts. Under <strong>§44AE</strong> a goods-carriage owner with no more than ten vehicles declares a fixed amount per vehicle per month — per tonne of gross weight for a heavy goods vehicle. You may always declare more.</p>
+        <p><strong>Tax.</strong> Presumptive income plus your other income, less deductions (old regime only), is rounded to the nearest ₹10 (§288A). Tax is worked out on the slabs, less the §87A rebate, plus surcharge with marginal relief, plus 4% health and education cess, and rounded to the nearest ₹10 (§288B). TDS and TCS are subtracted to get the advance tax due. If that is below ₹10,000 no advance tax is required (§208).</p>
+        <p><strong>Installments (§211).</strong> If you are on §44AD or §44ADA you may pay the whole advance tax in one go by <strong>15 March</strong>. Everyone else — including §44AE transporters — pays cumulative 15%, 45%, 75% and 100% by 15 June, 15 September, 15 December and 15 March.</p>
+        <p><strong>§234C interest</strong> is 1% a month on each installment's shortfall: three months each for June, September and December, one month for March. The June and September installments are treated as met if you paid at least 12% and 36%. <strong>§234B interest</strong> applies if what you paid by 31 March is less than 90% of the tax: 1% for every month or part month from 1 April until you pay the balance. Interest is computed on the shortfall rounded down to the nearest ₹100, and any part of a month counts as a full month (Rule 119A).</p>
+        <div class="note">An estimate to help you plan installments — not tax advice and not a filing tool. Rates and limits change each year; check the current rules or ask your tax practitioner before you pay.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT · runs in your browser, nothing is uploaded</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/advtax.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
