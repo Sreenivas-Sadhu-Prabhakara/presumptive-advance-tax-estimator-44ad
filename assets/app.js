@@ -16,11 +16,19 @@
 
   var state = { entity: "individual", regime: "new", scheme: "44AD" };
 
-  // Worked example 1 from the README: a trader on 44AD, new regime.
-  var EXAMPLE = { fy: "2025", digital: "24000000", other: "1000000", declared: "", otherIncome: "80000", deductions: "", tds: "20000",
-    settleDate: "2026-07-31", payments: [["2025-12-10", "50000"], ["2026-03-14", "30000"]], vehicles: [["heavy", "25", "12"], ["other", "", "12"]] };
+  // Worked example 1 from the README: a trader, new regime, dated in the chosen year.
+  var EXAMPLE = { digital: "24000000", other: "1000000", declared: "", otherIncome: "80000", deductions: "", tds: "20000",
+    vehicles: [["heavy", "25", "12"], ["other", "", "12"]] };
   var MONEY_IDS = ["digital", "other", "declared", "otherIncome", "deductions", "tds"];
 
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function fy() { return Number($("fy").value); }
+  function yearText(y) { return A.names(y).year + " " + y + "-" + String(y + 1).slice(2); }
+
+  // Followed by the section for the chosen year, from A.names().
   var HINTS = {
     "44AD": "Eligible business of a resident individual, HUF or partnership firm (not an LLP). Advance tax may be paid in one installment by 15 March.",
     "44ADA": "Specified professions — legal, medical, engineering, architecture, accountancy, technical consultancy, interior decoration and other notified professions. One installment by 15 March.",
@@ -39,19 +47,19 @@
   function getPath(o, path) { return path.split(".").reduce(function (x, k) { return x[k]; }, o); }
   function setPath(o, path, v) { var ks = path.split("."), last = ks.pop(); ks.reduce(function (x, k) { return x[k]; }, o)[last] = v; }
 
-  // Regime-dependent rules follow the regime/entity/age; the rest keep whatever the user typed.
+  // Slabs, surcharge and rebate follow the year/regime/entity/age; the rest keep whatever the user typed.
   function loadRegimeRules() {
-    var d = A.defaultRules(state.entity, state.regime, $("age").value);
+    var d = A.defaultRules(fy(), state.entity, state.regime, $("age").value);
     $("p-slabs").value = d.slabs; $("p-surcharge").value = d.surcharge;
     $("p-rebateLimit").value = d.rebateLimit; $("p-rebateMax").value = d.rebateMax; $("p-rebateMarginal").checked = d.rebateMarginal;
   }
   function loadAllRules() {
-    var d = A.defaultRules(state.entity, state.regime, $("age").value);
+    var d = A.defaultRules(fy(), state.entity, state.regime, $("age").value);
     RULE_FIELDS.forEach(function (f) { $(f[0]).value = getPath(d, f[1]); });
     loadRegimeRules();
   }
   function readRules() {
-    var t = A.defaultRules(state.entity, state.regime, $("age").value);
+    var t = A.defaultRules(fy(), state.entity, state.regime, $("age").value);
     t.slabs = $("p-slabs").value; t.surcharge = $("p-surcharge").value;
     t.rebateLimit = $("p-rebateLimit").value.trim(); t.rebateMax = $("p-rebateMax").value.trim(); t.rebateMarginal = $("p-rebateMarginal").checked;
     RULE_FIELDS.forEach(function (f) { setPath(t, f[1], $(f[0]).value.trim()); });
@@ -112,7 +120,7 @@
     return n;
   }
   function readInput() {
-    var inp = { fy: Number($("fy").value), entity: state.entity, regime: state.entity === "firm" ? "new" : state.regime, scheme: state.scheme,
+    var inp = { fy: fy(), entity: state.entity, regime: state.entity === "firm" ? "new" : state.regime, scheme: state.scheme,
       settleDate: $("settleDate").value };
     var LABEL = { digital: "Digital receipts", other: "Cash receipts", declared: "Declared income", otherIncome: "Other income", deductions: "Deductions", tds: "TDS / TCS" };
     MONEY_IDS.forEach(function (id) { inp[id] = amt($(id).value, LABEL[id]); });
@@ -170,16 +178,17 @@
     }
     if (!e) { errors.forEach(function (t) { note(box, "bad", t); }); clearOut(); return; }
 
-    if (inp.fy !== 2025) note(box, "info", "The starting rates in the rules panel are for FY 2025-26. Check and update them for " + inp.fy + "-" + String(inp.fy + 1).slice(2) + " before relying on this estimate.");
+    var law = A.names(inp.fy);
+    if (inp.fy > A.PRESETS.lastKnownFy) note(box, "bad", "Rates for " + yearText(inp.fy) + " were not set when this tool was last checked (22 December 2026). It starts from the " + yearText(A.PRESETS.lastKnownFy) + " rates — update the rules panel before relying on this estimate.");
     e.warnings.forEach(function (w) { note(box, w.level, w.text); });
 
     $("main").textContent = money(e.netTax);
     if (!e.liable) {
-      $("main-sub").textContent = "Below " + money(r.floor) + " after TDS — no advance tax is required (§208). Pay it as self-assessment tax before filing.";
+      $("main-sub").textContent = "Below " + money(r.floor) + " after TDS — no advance tax is required (" + law.floor + "). Pay it as self-assessment tax before filing.";
     } else {
       $("main-sub").textContent = e.totalInterest > 0
         ? "Interest on the payments entered: " + money(e.totalInterest) + ". Balance after 31 March: " + money(e.balance) + "."
-        : "No §234B / §234C interest on the payments entered.";
+        : "No " + law.default + " / " + law.deferment + " interest on the payments entered.";
     }
 
     var sb = $("sched").tBodies[0];
@@ -195,11 +204,11 @@
       sb.appendChild(tr);
     });
     $("sched-note").textContent = "Due and Paid are cumulative up to each date, shown in whole rupees rounded up. " + (e.single
-      ? "§44AD / §44ADA: the whole advance tax is due by 15 March. Paying earlier is allowed and attracts no interest."
+      ? law.business + " / " + law.profession + ": the whole advance tax is due by 15 March. Paying earlier is allowed and attracts no interest."
       : "June and September count as met if at least 12% and 36% was paid by then.");
 
     $("r-234c").textContent = money(e.i234C);
-    $("r-234b-label").textContent = "§234B interest (default)" + (e.i234B.applies ? " · " + e.i234B.months + " mo on " + money(A.floor100(e.i234B.shortfall)) : "");
+    $("r-234b-label").textContent = law.default + " interest (default)" + (e.i234B.applies ? " · " + e.i234B.months + " mo on " + money(A.floor100(e.i234B.shortfall)) : "");
     $("r-234b").textContent = money(e.i234B.interest);
     $("r-int").textContent = money(e.totalInterest);
 
@@ -209,12 +218,12 @@
     row(cb, "Business / profession income", money(e.presumptive.income), "sub");
     if (inp.otherIncome) row(cb, "Other income", money(inp.otherIncome));
     if (e.deductions) row(cb, "Less deductions", "− " + money(e.deductions));
-    row(cb, "Total income (rounded, §288A)", money(e.totalIncome), "sub");
+    row(cb, "Total income (rounded, " + law.roundIncome + ")", money(e.totalIncome), "sub");
     row(cb, inp.entity === "firm" ? "Tax at " + pctText(r.firmBp) : "Tax on slabs", money(e.tax.slabTax));
-    if (e.tax.rebate) row(cb, "Less §87A rebate", "− " + money(e.tax.rebate));
+    if (e.tax.rebate) row(cb, "Less " + law.rebate + " rebate", "− " + money(e.tax.rebate));
     if (e.tax.surcharge || e.tax.surchargeRelief) row(cb, "Surcharge" + (e.tax.surchargeRelief ? " (after marginal relief " + money(e.tax.surchargeRelief) + ")" : ""), money(e.tax.surcharge));
     row(cb, "Health & education cess " + pctText(r.cessBp), money(e.tax.cess));
-    row(cb, "Tax for the year (rounded, §288B)", money(e.tax.tax), "sub");
+    row(cb, "Tax for the year (rounded, " + law.roundTax + ")", money(e.tax.tax), "sub");
     if (e.tds) row(cb, "Less TDS / TCS", "− " + money(e.tds));
     row(cb, "Advance tax due", money(e.netTax), "total");
     if (e.paidInYear) row(cb, "Advance tax paid by 31 March", money(e.paidInYear));
@@ -227,13 +236,14 @@
     });
   }
   function syncVisibility() {
-    var firm = state.entity === "firm";
+    var firm = state.entity === "firm", law = A.names(fy());
+    Array.prototype.forEach.call(document.querySelectorAll("[data-law]"), function (n) { n.textContent = law[n.getAttribute("data-law")]; });
     $("indiv-only").hidden = firm;
-    $("age-field").hidden = state.regime !== "old";
+    $("age-field").hidden = state.regime !== "old" || state.entity !== "individual";
     $("ded-field").hidden = firm || state.regime !== "old";
     $("receipts-block").hidden = state.scheme === "44AE";
     $("vehicles-block").hidden = state.scheme !== "44AE";
-    $("scheme-hint").textContent = HINTS[state.scheme];
+    $("scheme-hint").textContent = { "44AD": law.business, "44ADA": law.profession, "44AE": law.goods }[state.scheme] + ", " + law.act + ". " + HINTS[state.scheme];
   }
   function bindSeg(attr, key, reloadRules) {
     Array.prototype.forEach.call(document.querySelectorAll("[" + attr + "]"), function (b) {
@@ -249,10 +259,11 @@
   function reset() {
     state = { entity: "individual", regime: "new", scheme: "44AD" };
     press("data-entity", "individual"); press("data-regime", "new"); press("data-scheme", "44AD");
-    $("fy").value = EXAMPLE.fy; $("age").value = "below60"; $("settleDate").value = EXAMPLE.settleDate;
+    var opts = $("fy").options, y = A.fyOn(today(), Number(opts[0].value), Number(opts[opts.length - 1].value));
+    $("fy").value = String(y); $("age").value = "below60"; $("settleDate").value = (y + 1) + "-07-31";
     MONEY_IDS.forEach(function (id) { $(id).value = EXAMPLE[id]; });
     $("payments").tBodies[0].textContent = ""; $("vehicles").tBodies[0].textContent = "";
-    EXAMPLE.payments.forEach(function (p) { addPayment(p[0], p[1]); });
+    addPayment(y + "-12-10", "50000"); addPayment((y + 1) + "-03-14", "30000");
     EXAMPLE.vehicles.forEach(function (v) { addVehicle(v[0], v[1], v[2]); });
     loadAllRules(); syncVisibility(); render();
   }
@@ -261,7 +272,7 @@
   bindSeg("data-regime", "regime", true);
   bindSeg("data-scheme", "scheme", false);
   $("age").addEventListener("change", function () { loadRegimeRules(); render(); });
-  $("fy").addEventListener("change", render);
+  $("fy").addEventListener("change", function () { loadRegimeRules(); syncVisibility(); render(); });
   $("settleDate").addEventListener("input", render);
   MONEY_IDS.forEach(function (id) { $(id).addEventListener("input", render); });
   Array.prototype.forEach.call(document.querySelectorAll("#rules input"), function (i) {

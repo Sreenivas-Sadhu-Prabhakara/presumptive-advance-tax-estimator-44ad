@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const A = require("../assets/advtax.js");
 
 const R = (n) => Math.round(n * 100); // rupees -> paise, test literals only
-const rules = (entity, regime, age) => A.resolveRules(A.defaultRules(entity, regime, age));
+const rules = (entity, regime, age, fy = 2025) => A.resolveRules(A.defaultRules(fy, entity, regime, age));
 
 test("parseDecimal is exact and strict", () => {
   assert.equal(A.parseDecimal("180", 2), 18000);
@@ -184,7 +184,54 @@ test("estimate: deductions ignored under the new regime; late payments flagged",
 });
 
 test("resolveRules rejects bad editable values", () => {
-  const t = A.defaultRules("individual", "new");
+  const t = A.defaultRules(2025, "individual", "new");
   t.cessPct = "four";
   assert.throws(() => A.resolveRules(t), /Cess/);
+});
+
+// ---- the year decides the rates and the section names ----
+const year = (fy, over) => A.estimate(Object.assign({ fy, entity: "individual", regime: "new", scheme: "44ADA", digital: R(2000000), other: 0, payments: [] }, over),
+  rules((over && over.entity) || "individual", "new", undefined, fy));
+
+test("FY 2024-25 keeps its own new-regime slabs and Rs 25,000 rebate; FY 2025-26 starts the current ones", () => {
+  // 10 L income in 2024-25: 5% of 4 L + 10% of 3 L = 50,000, + 4% cess. The same income is fully rebated from 2025-26.
+  assert.equal(year(2024).tax.tax, R(52000));
+  assert.equal(year(2025).tax.tax, 0);
+  assert.equal(year(2026).tax.tax, 0);
+  assert.equal(A.slabTax(R(2000000), rules("individual", "new", undefined, 2024).slabs), R(290000)); // 1.4 L + 30% of 5 L
+  assert.equal(year(2024, { digital: R(1400000) }).tax.tax, 0);         // 7 L: 20,000 rebated
+  assert.equal(year(2024, { digital: R(1420000) }).tax.tax, R(10400));  // 7.1 L: capped at the 10,000 above the limit
+  assert.deepEqual(rules("individual", "new", undefined, 2026), rules("individual", "new", undefined, 2025));
+  assert.throws(() => A.defaultRules(2023, "individual", "new"), /No rates/);
+  assert.throws(() => A.defaultRules("individual", "new"), /No rates/);
+});
+
+test("an HUF pays slab tax with no rebate and no senior-citizen slab", () => {
+  const h = year(2026, { entity: "huf", digital: R(2400000) }); // 12 L
+  assert.equal(h.tax.rebate, 0);
+  assert.equal(h.tax.tax, R(62400));
+  assert.equal(h.liable, true);
+  assert.equal(year(2026, { digital: R(2400000) }).tax.tax, 0, "an individual on the same income has the rebate");
+  // even if a rebate figure is typed into the rules panel
+  const typed = A.estimate({ fy: 2026, entity: "huf", regime: "new", scheme: "44AD", digital: R(20000000), other: 0, payments: [] }, rules("individual", "new", undefined, 2026));
+  assert.equal(typed.tax.tax, R(62400));
+  assert.deepEqual(rules("huf", "old", "80plus").slabs, rules("individual", "old", "below60").slabs);
+  assert.equal(rules("huf", "old").rebateLimit, 0);
+  assert.ok(h.warnings.some((w) => w.level === "bad" && /does not name an HUF/.test(w.text)));
+});
+
+test("section names: 1961 Act to FY 2025-26, 2025 Act from tax year 2026-27", () => {
+  assert.deepEqual([A.names(2025).business, A.names(2025).default, A.names(2025).floor], ["§44AD", "§234B", "§208"]);
+  assert.deepEqual([A.names(2026).business, A.names(2026).profession, A.names(2026).goods], ["§58(2) Table Sl. 1", "§58(2) Table Sl. 3", "§58(2) Table Sl. 2"]);
+  assert.deepEqual([A.names(2026).floor, A.names(2026).default, A.names(2026).deferment], ["§404", "§424", "§425"]);
+  const over = (fy) => A.presumptiveIncome({ fy, scheme: "44AD", digital: R(40000000), other: 0 }, rules("individual", "new", undefined, fy)).warnings[0].text;
+  assert.match(over(2025), /§44AD limit/);
+  assert.match(over(2026), /§58\(2\) Table Sl\. 1 limit/);
+});
+
+test("the page opens on the year running today", () => {
+  assert.equal(A.fyOn("2026-03-31", 2024, 2027), 2025);
+  assert.equal(A.fyOn("2026-04-01", 2024, 2027), 2026);
+  assert.equal(A.fyOn("2026-12-22", 2024, 2027), 2026);
+  assert.equal(A.fyOn("2030-01-01", 2024, 2027), 2027); // past the last year offered: that year, which carries its own warning
 });
