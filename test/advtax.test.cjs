@@ -224,6 +224,7 @@ test("section names: 1961 Act to FY 2025-26, 2025 Act from tax year 2026-27", ()
   assert.deepEqual([A.names(2025).business, A.names(2025).default, A.names(2025).floor], ["§44AD", "§234B", "§208"]);
   assert.deepEqual([A.names(2026).business, A.names(2026).profession, A.names(2026).goods], ["§58(2) Table Sl. 1", "§58(2) Table Sl. 3", "§58(2) Table Sl. 2"]);
   assert.deepEqual([A.names(2026).floor, A.names(2026).default, A.names(2026).deferment], ["§404", "§424", "§425"]);
+  assert.deepEqual([A.names(2025).statement, A.names(2026).statement], ["Form 26AS / AIS", "Form 168, old Form 26AS"]);
   const over = (fy) => A.presumptiveIncome({ fy, scheme: "44AD", digital: R(40000000), other: 0 }, rules("individual", "new", undefined, fy)).warnings[0].text;
   assert.match(over(2025), /§44AD limit/);
   assert.match(over(2026), /§58\(2\) Table Sl\. 1 limit/);
@@ -234,4 +235,25 @@ test("the page opens on the year running today", () => {
   assert.equal(A.fyOn("2026-04-01", 2024, 2027), 2026);
   assert.equal(A.fyOn("2026-12-22", 2024, 2027), 2026);
   assert.equal(A.fyOn("2030-01-01", 2024, 2027), 2027); // past the last year offered: that year, which carries its own warning
+});
+
+test("a payment made before the chosen year is not counted as that year's advance tax", () => {
+  const pay = (date) => year(2026, { digital: R(3600000), settleDate: "2027-07-31", payments: [{ date, amount: R(166400) }] });
+  const early = pay("2026-03-31");
+  assert.equal(early.netTax, R(166400));
+  assert.equal(early.rows[0].paid, 0);
+  assert.equal(early.balance, R(166400));
+  assert.equal(early.totalInterest, R(1664 + 6656));
+  assert.ok(early.warnings.some((w) => w.level === "bad" && /before 1 April 2026/.test(w.text)));
+  const first = pay("2026-04-01");
+  assert.equal(first.balance, 0);
+  assert.equal(first.totalInterest, 0);
+  assert.equal(first.warnings.length, 0);
+});
+
+test("with no usable balance date the missing default interest is said, not shown as nil", () => {
+  const at = (settleDate) => year(2026, { digital: R(3600000), settleDate }).warnings.filter((w) => /date you will pay the balance/.test(w.text));
+  assert.match(at("")[0].text, /§424 interest is left out/);
+  assert.equal(at("2026-03-31").length, 1);
+  assert.equal(at("2027-07-31").length, 0);
 });

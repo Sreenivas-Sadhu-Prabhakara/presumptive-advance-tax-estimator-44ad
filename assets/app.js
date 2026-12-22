@@ -197,7 +197,8 @@
       var tr = document.createElement("tr");
       if (x.interest > 0) tr.className = "short";
       [longDate(x.due), rupeesUp(x.required), rupeesUp(x.paid), rupeesUp(x.toPay), x.interest > 0 ? rupeesUp(x.interest) : "—"].forEach(function (v, i) {
-        var c = document.createElement("td"); c.textContent = v; if (i > 0) c.className = "num"; tr.appendChild(c);
+        var c = document.createElement("td"); c.textContent = v; tr.appendChild(c);
+        if (i > 0) { c.className = "num"; c.setAttribute("data-label", ["Due", "Paid", "To pay", law.deferment + " interest"][i - 1]); }
       });
       var cum = document.createElement("span"); cum.className = "cum"; cum.textContent = pctText(x.cumBp) + " cumulative";
       tr.cells[0].appendChild(cum);
@@ -272,7 +273,10 @@
   bindSeg("data-regime", "regime", true);
   bindSeg("data-scheme", "scheme", false);
   $("age").addEventListener("change", function () { loadRegimeRules(); render(); });
-  $("fy").addEventListener("change", function () { loadRegimeRules(); syncVisibility(); render(); });
+  $("fy").addEventListener("change", function () {
+    $("settleDate").value = (fy() + 1) + "-07-31"; // a balance date from another year would give the wrong number of months
+    loadRegimeRules(); syncVisibility(); render();
+  });
   $("settleDate").addEventListener("input", render);
   MONEY_IDS.forEach(function (id) { $(id).addEventListener("input", render); });
   Array.prototype.forEach.call(document.querySelectorAll("#rules input"), function (i) {

@@ -24,3 +24,9 @@ section.card h2.sec { margin-top:22px; padding-top:16px; border-top:1px solid va
 @media print { .cols.calc { grid-template-columns:1fr 1fr; } .sticky { position:static; } .btnrow, #add-payment, #add-vehicle, .rm, #rules-card { display:none; } }
 #sched, #sched td.num { font-size:.78rem; } #sched th, #sched td { padding-left:4px; padding-right:4px; }
 #sched .cum { display:block; font-size:.72rem; color:var(--ink-3); }
+/* On a phone each installment stacks its amounts with their labels, so no figure is cut off. */
+@media (max-width:480px) {
+  #sched thead { display:none; } #sched tr { display:block; border-bottom:1px solid var(--line); padding:6px 0; }
+  #sched td { display:flex; justify-content:space-between; border:0; padding-top:3px; padding-bottom:3px; font-size:.86rem; }
+  #sched td[data-label]::before { content:attr(data-label); font-family:var(--sans); color:var(--ink-3); }
+}

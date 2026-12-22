@@ -17,7 +17,7 @@
   var PRESETS = {
     lastKnownFy: 2026, // checked 22 Dec 2026; no Finance Act has set rates for a later year
     // New-regime slabs and rebate (resident individuals only), by first year they apply to. Each stays until the next.
-    // 2024: Finance (No. 2) Act, 2024 - caclubindia.com/articles/income-tax-slabs-for-fy-2024-25-and-ay-2025-26-52212.asp
+    // 2024: Finance (No. 2) Act, 2024 - static.pib.gov.in/WriteReadData/specificdocs/documents/2024/jul/doc2024723352501.pdf
     // 2025: Finance Act, 2025, also for 2026-27 - taxsummaries.pwc.com/india/individual/taxes-on-personal-income
     newRegime: [
       { fromFy: 2024, slabs: "0:0, 300000:5, 700000:10, 1000000:15, 1200000:20, 1500000:30",
@@ -52,9 +52,9 @@
   var NEW_ACT_FROM = 2026;
   var NAMES = {
     old: { act: "Income-tax Act, 1961", year: "FY", business: "§44AD", profession: "§44ADA", goods: "§44AE",
-      floor: "§208", default: "§234B", deferment: "§234C", rebate: "§87A", roundIncome: "§288A", roundTax: "§288B" },
+      floor: "§208", default: "§234B", deferment: "§234C", rebate: "§87A", roundIncome: "§288A", roundTax: "§288B", statement: "Form 26AS / AIS" },
     new: { act: "Income-tax Act, 2025", year: "tax year", business: "§58(2) Table Sl. 1", profession: "§58(2) Table Sl. 3", goods: "§58(2) Table Sl. 2",
-      floor: "§404", default: "§424", deferment: "§425", rebate: "§156", roundIncome: "§516", roundTax: "§516" }
+      floor: "§404", default: "§424", deferment: "§425", rebate: "§156", roundIncome: "§516", roundTax: "§516", statement: "Form 168, old Form 26AS" }
   };
   function names(fy) { return fy >= NEW_ACT_FROM ? NAMES.new : NAMES.old; }
 
@@ -318,13 +318,17 @@
     var net = Math.max(0, tx.tax - tds);
     var liable = net >= r.floor;
     var single = inp.scheme === "44AD" || inp.scheme === "44ADA";
-    var pays = (inp.payments || []).filter(function (p) { return p.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.date); });
+    var start = inp.fy + "-04-01"; // advance tax for a year is paid during that year
+    var dated = (inp.payments || []).filter(function (p) { return p.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(p.date); });
+    var pays = dated.filter(function (p) { return p.date >= start; });
+    if (pays.length < dated.length) warnings.push({ level: "bad", text: "Payments dated before 1 April " + inp.fy + " belong to an earlier year — they are not counted here. Check their dates, or the year chosen." });
     var rows = interest234C(net, pays, schedule(inp.fy, single), r.interestBp);
     var b = interest234B(net, pays, inp.fy, inp.settleDate, r);
     if (!liable) {
       rows.forEach(function (x) { x.shortfall = 0; x.interest = 0; });
       b.applies = false; b.shortfall = 0; b.months = 0; b.interest = 0;
     }
+    if (b.applies && !(inp.settleDate >= start)) warnings.push({ level: "bad", text: "Enter the date you will pay the balance. Without it, " + names(inp.fy).default + " interest is left out of the total." });
     var late = pays.filter(function (p) { return p.date > (inp.fy + 1) + "-03-31"; });
     if (late.length) warnings.push({ level: "info", text: "Payments dated after 31 March are self-assessment tax, not advance tax — they are not counted against the installments." });
     var paidIn = paidBy(pays, (inp.fy + 1) + "-03-31");

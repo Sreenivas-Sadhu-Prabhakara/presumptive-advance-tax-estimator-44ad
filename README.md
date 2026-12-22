@@ -64,15 +64,16 @@ Checked on 22 December 2026. The names and the year-by-year figures sit at the t
 | §44AD | §58(2) Table Sl. 1 | 6% / 8% presumptive income on eligible business turnover; ₹2 crore limit, ₹3 crore when cash ≤ 5% (editable) | [§58](https://www.aubsp.com/income-tax-act-2025-section-58) |
 | §44ADA | §58(2) Table Sl. 3 | 50% presumptive income on specified-profession receipts; ₹50 lakh limit, ₹75 lakh when cash ≤ 5% (editable) | [§58](https://www.aubsp.com/income-tax-act-2025-section-58) |
 | §44AE | §58(2) Table Sl. 2 | ₹1,000 per tonne per month above 12,000 kg, ₹7,500 per month for others; ten-vehicle cap | [§58](https://www.aubsp.com/income-tax-act-2025-section-58) |
-| §115BAC, FY 2024-25 | — | New-regime slabs: nil to 3 lakh, 5% to 7 lakh, 10% to 10 lakh, 15% to 12 lakh, 20% to 15 lakh, 30% above | [CAclubindia](https://www.caclubindia.com/articles/income-tax-slabs-for-fy-2024-25-and-ay-2025-26-52212.asp) |
+| §115BAC, FY 2024-25 | — | New-regime slabs: nil to 3 lakh, 5% to 7 lakh, 10% to 10 lakh, 15% to 12 lakh, 20% to 15 lakh, 30% above | [Press Information Bureau, Budget 2024-25 summary](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/jul/doc2024723352501.pdf) |
 | §115BAC, FY 2025-26 | §202, tax year 2026-27 | New-regime slabs: nil to 4 lakh, then 5 / 10 / 15 / 20 / 25% in steps of 4 lakh, 30% above 24 lakh | [PwC, from 1 April 2025](https://taxsummaries.pwc.com/india/individual/taxes-on-personal-income), [Income Tax Department](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1) |
-| §87A | §156 | Rebate for **resident individuals only**: new regime ₹25,000 up to ₹7 lakh in FY 2024-25, ₹60,000 up to ₹12 lakh from FY 2025-26, both with marginal relief; old regime ₹12,500 up to ₹5 lakh | same as the slabs, [§156](https://www.aubsp.com/income-tax-act-2025-section-156) |
+| §87A | §156 | Rebate for **resident individuals only**: new regime ₹25,000 up to ₹7 lakh in FY 2024-25, ₹60,000 up to ₹12 lakh from FY 2025-26, both with marginal relief; old regime ₹12,500 up to ₹5 lakh | [Income Tax Department, FY 2025-26](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1), [FY 2024-25 rebate](https://www.caclubindia.com/articles/income-tax-slabs-for-fy-2024-25-and-ay-2025-26-52212.asp), [marginal relief, commentary](https://eztax.in/rebate-and-marginal-tax-relief-explained), [§156](https://www.aubsp.com/income-tax-act-2025-section-156) |
 | Surcharge and health & education cess (Finance Act) | same | Surcharge tiers with marginal relief; 4% cess (editable) | [PwC](https://taxsummaries.pwc.com/india/individual/taxes-on-personal-income) |
 | §288A / §288B | §516 | Total income and tax rounded to the nearest ₹10 | [§516](https://www.aubsp.com/income-tax-act-2025-section-516) |
 | §208 | §404 | No advance tax when net tax is below ₹10,000 | [Taxmann](https://www.taxmann.com/post/blog/advance-tax-income-tax-act-2025) |
 | §211 | §408 | Installment due dates; single 15 March installment for the business and profession schemes | [Taxmann](https://www.taxmann.com/post/blog/advance-tax-income-tax-act-2025) |
 | §234C | §425 | 1% a month on each installment shortfall (3/3/3/1 months; 12% and 36% tolerance) | [Taxmann](https://www.taxmann.com/post/blog/advance-tax-income-tax-act-2025) |
 | §234B | §424 | 1% a month from 1 April when advance tax paid is below 90% of tax | [Taxmann](https://www.taxmann.com/post/blog/advance-tax-income-tax-act-2025) |
+| Form 26AS | Form 168 | named only, beside the TDS / TCS box | [Income Tax Department](https://www.incometaxindia.gov.in/tax-services/process-annual-tax-statement-e-filing-form-26as-form-168) (title seen in search results; the page refuses automated reading) |
 | Rule 119A, Income-tax Rules, 1962 | Rule 269, Income-tax Rules, 2026 | Interest base rounded down to ₹100; part months count as full months | [Rule 269, commentary](https://taxclue.in/blog/rule-269-rule-270-income-tax-rules-2026-interest-rounding-agricultural-business-income) |
 
 ## Install and run
@@ -114,6 +115,6 @@ Judgement calls made while building: the single-installment rule for the busines
 applied to the whole advance tax of the year (the catalog's 15/45/75/100% schedule is used for
 goods carriages and can be seen by switching scheme); "tax due on returned income" and "assessed tax" are
 both taken as tax less TDS/TCS; payments dated after 31 March are treated as self-assessment
-tax, not advance tax.
+tax, not advance tax, and payments dated before 1 April of the chosen year are left out with a warning.
 
 MIT licensed.
